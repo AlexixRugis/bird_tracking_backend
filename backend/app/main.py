@@ -3,6 +3,9 @@ from app.init_data import init_birds
 from app.routers import birds, sensor_data, sensor_versions, sensors
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.models import (SensorVersion, Sensor, Bird, SensorData, Commands, CommandsPriority, CommandStatus)
+
+
 
 app = FastAPI(title="Bird Tracking Service")
 
