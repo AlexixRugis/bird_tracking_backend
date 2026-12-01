@@ -13,4 +13,4 @@ RUN uv sync --locked --no-dev --no-cache
 
 COPY . .
 
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host ${APP_HOST} --port ${APP_PORT} --reload"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host ${APP_HOST} --port ${APP_PORT} --reload"]

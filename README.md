@@ -44,19 +44,6 @@ uvx pre-commit install
 
 Те же проверки и тесты идут в CI на каждый pull request.
 
-## Миграции
-
-Схему базы меняет только Alembic. При старте контейнера миграции применяются сами.
-
-После изменения моделей создайте миграцию, примените и закоммитьте её:
-
-```bash
-docker compose -f infra/docker-compose.yaml exec web alembic revision --autogenerate -m "что изменилось"
-docker compose -f infra/docker-compose.yaml exec web alembic upgrade head
-```
-
-Для адаптера команды те же, но с `-f sensor-adapter-service/docker-compose.yml exec sensor-adapter`.
-
 ## Лицензия
 
 MIT, см. [LICENSE](LICENSE).

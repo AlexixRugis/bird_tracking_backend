@@ -10,7 +10,6 @@ services:
     volumes:
       - ./app:/code/app
       - ./tests:/code/tests
-      - ./migrations:/code/migrations
     env_file:
       - ./.env
     depends_on:

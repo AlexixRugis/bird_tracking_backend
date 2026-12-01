@@ -5,12 +5,14 @@ from fastapi import FastAPI
 
 from app.api.http_endpoints import router as http_router
 from app.config.settings import settings
+from app.core.database import start_database
 from app.core.logs import init_logging
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_logging()
+    await start_database()
 
     # --- TCP server -----------------------------------------------------------
     stop_event = None
