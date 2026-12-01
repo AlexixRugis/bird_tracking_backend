@@ -1,10 +1,12 @@
-from fastapi import FastAPI
-from contextlib import asynccontextmanager
-from app.api.http_endpoints import router as http_router
-from app.core.database import start_database
-from app.config.settings import settings
-from app.core.logs import init_logging
 import asyncio
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.api.http_endpoints import router as http_router
+from app.config.settings import settings
+from app.core.database import start_database
+from app.core.logs import init_logging
 
 
 @asynccontextmanager
