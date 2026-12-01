@@ -38,7 +38,7 @@ def get_default_port():
     try:
         return int(value)
     except ValueError:
-        raise SystemExit(f"SERVER_PORT должен быть числом, а там: {value}")
+        raise SystemExit(f"SERVER_PORT должен быть числом, а там: {value}") from None
 
 
 class Tracker(BaseProvider):
@@ -50,7 +50,9 @@ class Tracker(BaseProvider):
 
     def main_data(self, rtc):
         # 37 байт: тип, rtc, lat, lon, acc(3), gyro(3), mag(3), temp, батарея, солнце
-        lat = self.random_int(562000000, 564000000)  # 1e-7 градуса, около Нижнего Новгорода
+        lat = self.random_int(
+            562000000, 564000000
+        )  # 1e-7 градуса, около Нижнего Новгорода
         lon = self.random_int(438000000, 441000000)
         acc = [self.random_int(-2000, 2000) for _ in range(3)]
         gyro = [self.random_int(-500, 500) for _ in range(3)]
@@ -114,8 +116,8 @@ def parse_ack(raw, session_key, msg_number):
         print("ACK битый: подпись не сошлась")
         return None
 
-    version, msg_type, flags, dev_id, resp_session, resp_number, payload_len = struct.unpack(
-        "<BBB4sHHH", body[:13]
+    version, msg_type, flags, dev_id, resp_session, resp_number, payload_len = (
+        struct.unpack("<BBB4sHHH", body[:13])
     )
 
     if msg_type != 0x02:
@@ -152,9 +154,13 @@ def parse_args():
         default=1,
         help="1 - батарея и солнце, 2 - координаты и датчики, 3 - синхронизация времени",
     )
-    parser.add_argument("-n", "--packets", type=int, default=5, help="сколько пакетов отправить")
+    parser.add_argument(
+        "-n", "--packets", type=int, default=5, help="сколько пакетов отправить"
+    )
     parser.add_argument("-r", "--records", type=int, default=3, help="записей в пакете")
-    parser.add_argument("-d", "--delay", type=float, default=0.2, help="пауза между пакетами, с")
+    parser.add_argument(
+        "-d", "--delay", type=float, default=0.2, help="пауза между пакетами, с"
+    )
     return parser.parse_args()
 
 
@@ -162,7 +168,9 @@ def main():
     args = parse_args()
 
     if not SECRET_KEY:
-        raise SystemExit("Нет SECRET_KEY. Добавь его в .env или в переменные окружения.")
+        raise SystemExit(
+            "Нет SECRET_KEY. Добавь его в .env или в переменные окружения."
+        )
 
     make_record = {1: fake.health, 2: fake.main_data, 3: fake.time_sync}[args.type]
 
@@ -174,14 +182,18 @@ def main():
     first_id = 1
     sent = 0
 
-    print(f"сеанс {session_key}, шлю на {args.ip}:{args.port}, записей {args.records} в пакете")
+    print(
+        f"сеанс {session_key}, шлю на {args.ip}:{args.port}, записей {args.records} в пакете"
+    )
 
     for number in range(1, args.packets + 1):
         last = number == args.packets
         records = [make_record(rtc + sent + i) for i in range(args.records)]
         packet = build_data_packet(session_key, number, first_id, records, last)
         sock.sendto(packet, (args.ip, args.port))
-        print(f"пакет {number}/{args.packets}: {len(records)} записей, {len(packet)} байт")
+        print(
+            f"пакет {number}/{args.packets}: {len(records)} записей, {len(packet)} байт"
+        )
 
         first_id += len(records)
         sent += len(records)
@@ -192,7 +204,7 @@ def main():
     print("ждём ACK")
     try:
         raw, _ = sock.recvfrom(1024)
-    except socket.timeout:
+    except TimeoutError:
         print("сервер не ответил за 3 секунды")
         sock.close()
         return

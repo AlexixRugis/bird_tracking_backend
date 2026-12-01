@@ -1,6 +1,7 @@
-from pydantic import BaseModel, Field
 from datetime import datetime
-from typing import Optional, List
+
+from pydantic import BaseModel
+
 
 class CoordinateResponse(BaseModel):
     latitude: float
