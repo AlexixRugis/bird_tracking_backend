@@ -1,7 +1,16 @@
 from datetime import datetime
 
-from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Integer,
-                        String, Index, text)
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    text,
+)
 from sqlalchemy.orm import relationship
 
 from app.database import Base
@@ -43,6 +52,7 @@ class SensorData(Base):
 
     sensor = relationship("Sensor")
 
+
 class Commands(Base):
     __tablename__ = "commands"
     id = Column(Integer, primary_key=True, index=True)
@@ -50,6 +60,7 @@ class Commands(Base):
     description = Column(String)
     params = Column(String)
     firmware_priorities = relationship("CommandPriority", back_populates="command")
+
 
 class CommandPriority(Base):
     __tablename__ = "command_priority"
@@ -65,7 +76,7 @@ class CommandStatus(Base):
     __tablename__ = "command_status"
 
     id = Column(Integer, primary_key=True, index=True)
-  
+
     sensor_id = Column(Integer, ForeignKey("sensors.id"))
     command_id = Column(Integer, ForeignKey("commands.id"), nullable=False)
     firmware_id = Column(Integer, ForeignKey("sensor_versions.id"), nullable=False)
@@ -75,8 +86,6 @@ class CommandStatus(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     sent_at = Column(DateTime, nullable=True)
 
-
-
     command = relationship("Commands", backref="device_commands")
     firmware = relationship("SensorVersion", backref="device_commands")
 
@@ -84,14 +93,20 @@ class CommandStatus(Base):
         # Для того чтоб быстро взять
         Index(
             "idx_device_pending",
-            "sensor_id","firmware_id", "status", priority.desc(), "created_at"
+            "sensor_id",
+            "firmware_id",
+            "status",
+            priority.desc(),
+            "created_at",
         ),
         # Униакльность комманды (без дубликатов) по связке sensor_id, firmware_id и command_id
         Index(
             "idx_sensor_cmd_unique_active",
-            "sensor_id", "command_id", "firmware_id",
+            "sensor_id",
+            "command_id",
+            "firmware_id",
             unique=True,
-            postgresql_where=text("status IN ('pending', 'sent')")
+            postgresql_where=text("status IN ('pending', 'sent')"),
         ),
     )
 

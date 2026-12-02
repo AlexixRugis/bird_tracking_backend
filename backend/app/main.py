@@ -3,10 +3,15 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, engine
 from app.init_data import init_birds
-from app.routers import birds, sensor_data, sensor_versions, sensors, command_priority, commands, command_status
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-
+from app.routers import (
+    birds,
+    command_priority,
+    command_status,
+    commands,
+    sensor_data,
+    sensor_versions,
+    sensors,
+)
 
 app = FastAPI(title="Bird Tracking Service")
 

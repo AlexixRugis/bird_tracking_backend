@@ -1,6 +1,7 @@
-from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
-from typing import Any, Dict, Optional, List
+
+from pydantic import BaseModel, ConfigDict, Field
+
 
 class SensorVersionCreate(BaseModel):
     version: str
@@ -42,26 +43,25 @@ class CoordinateResponse(BaseModel):
     timestamp: datetime
 
 
-
-
 class CommandCreate(BaseModel):
     name: str
-    description: Optional[str] = None
-    params: Optional[str] = None
+    description: str | None = None
+    params: str | None = None
+
 
 class CommandResponse(BaseModel):
     id: int
     name: str
-    description: Optional[str] = None
-    params: Optional[str] = None
-    
+    description: str | None = None
+    params: str | None = None
+
     model_config = ConfigDict(from_attributes=True)
 
 
 class CommandUpdate(BaseModel):
-    name: Optional[str] = None
-    description: Optional[str] = None
-    params: Optional[str] = None
+    name: str | None = None
+    description: str | None = None
+    params: str | None = None
 
 
 class CommandPriorityCreate(BaseModel):
@@ -69,22 +69,19 @@ class CommandPriorityCreate(BaseModel):
     command_id: int
     priority: int = 0
 
+
 class CommandPriorityResponse(BaseModel):
     firmware_id: int
     command_id: int
     priority: int
-    
+
     model_config = ConfigDict(from_attributes=True)
-
-
 
 
 class CommandStatusCreate(BaseModel):
     sensor_id: int
     command_id: int
     firmware_id: int
-
-
 
 
 # Для админки
@@ -96,20 +93,23 @@ class CommandStatusResponse(BaseModel):
     priority: int
     status: str
     created_at: datetime
-    sent_at: Optional[datetime] = None
-    
+    sent_at: datetime | None = None
+    command_name: str | None = None
+    command_params: str | None = None
     model_config = ConfigDict(from_attributes=True)
+
 
 class CommandStatusUpdate(BaseModel):
     status: str = Field(..., pattern="^(pending|sent|done)$")
-    priority: Optional[int] = None
+    priority: int | None = None
+
 
 class CommandExecutionResponse(BaseModel):
-    id: int                   # ID записи в очереди
+    id: int  # ID записи в очереди
     command_id: int
     command_name: str
-    command_params: Optional[str] = None
+    command_params: str | None = None
     priority: int
     firmware_id: int
-    
+
     model_config = ConfigDict(from_attributes=True)
