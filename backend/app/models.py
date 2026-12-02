@@ -11,7 +11,7 @@ class SensorVersion(Base):
     id = Column(Integer, primary_key=True, index=True)
     version = Column(String, unique=True, index=True)
     created_at = Column(DateTime, default=datetime.utcnow)
-    command_priorities = relationship("CommandsPriority", back_populates="version")
+    command_priorities = relationship("CommandPriority", back_populates="version")
 
 class Sensor(Base):
     __tablename__ = "sensors"
@@ -45,10 +45,10 @@ class Commands(Base):
     name = Column(String)
     description = Column(String)
     params = Column(String)
-    firmware_priorities = relationship("CommandsPriority", back_populates="command")
+    firmware_priorities = relationship("CommandPriority", back_populates="command")
 
-class CommandsPriority(Base):
-    __tablename__ = "commands_priority"
+class CommandPriority(Base):
+    __tablename__ = "command_priority"
     firmware_id = Column(Integer, ForeignKey("sensor_versions.id"), primary_key=True)
     command_id = Column(Integer, ForeignKey("commands.id"), primary_key=True)
     priority = Column(Integer, default=0)
@@ -57,10 +57,8 @@ class CommandsPriority(Base):
     command = relationship("Commands", back_populates="firmware_priorities")
 
 
-
-
 class CommandStatus(Base):
-    __tablename__ = "commands_status"
+    __tablename__ = "command_status"
 
     id = Column(Integer, primary_key=True, index=True)
   
