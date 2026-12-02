@@ -1,9 +1,10 @@
 from datetime import datetime
 
-from app.database import Base
 from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Integer,
                         String, Index, text)
 from sqlalchemy.orm import relationship
+
+from app.database import Base
 
 
 class SensorVersion(Base):
@@ -12,6 +13,7 @@ class SensorVersion(Base):
     version = Column(String, unique=True, index=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     command_priorities = relationship("CommandPriority", back_populates="version")
+
 
 class Sensor(Base):
     __tablename__ = "sensors"
@@ -23,10 +25,12 @@ class Sensor(Base):
 
     version = relationship("SensorVersion")
 
+
 class Bird(Base):
     __tablename__ = "birds"
     id = Column(Integer, primary_key=True, index=True)
     bird_name = Column(String, unique=True)
+
 
 class SensorData(Base):
     __tablename__ = "sensor_data"
