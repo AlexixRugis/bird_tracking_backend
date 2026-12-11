@@ -1,3 +1,4 @@
+import struct
 import unittest
 from unittest.mock import patch
 
@@ -19,16 +20,28 @@ class TestDeviceKeys(unittest.IsolatedAsyncioTestCase):
         await create_device_keys_table(use_sqlite_device_keys(self))
 
     async def test_key_is_found_by_device_id_from_packet(self):
-        device_id, key = await provision_device("0A0B0C0D")
+        # Оператор может ввести device_id по байтам через пробел, как в README
+        device_id, key = await provision_device("0A 0B 0C 0D")
 
-        # Парсер пакетов получает device_id через bytes.hex()
         packet_device_id = bytes([0x0A, 0x0B, 0x0C, 0x0D]).hex()
         self.assertEqual(device_id, packet_device_id)
         self.assertEqual(await get_device_key(packet_device_id), key)
-        self.assertEqual(len(key), KEY_BYTES)
+        self.assertEqual(len(key), 32)  # длина ключа — договорённость с прошивкой
+
+    async def test_key_of_one_tracker_does_not_fit_another(self):
+        # Иначе ключ, извлечённый из одного трекера, подделывал бы пакеты всех остальных
+        _, key_a = await provision_device("0a0b0c0d")
+        device_b, _ = await provision_device()
+        header_b = struct.pack(
+            "<BBB4sHHH", 1, 0x10, 0, bytes.fromhex(device_b), 7, 1, 0
+        )
+
+        forged = sign_packet(key_a, header_b)
+
+        self.assertFalse(verify_packet(await get_device_key(device_b), forged))
 
     async def test_packet_from_unknown_device_is_rejected_without_error(self):
-        # Неизвестному трекеру сервер не отвечает вовсе, исключение превратилось бы в ответ ERR
+        # Неизвестному трекеру сервер не отвечает, а исключение стало бы ответом ERR
         await provision_device("0a0b0c0d")
         packet = sign_packet(bytes(KEY_BYTES), bytes.fromhex("0a0b0c0e"))
 
@@ -70,8 +83,10 @@ class TestDeviceKeys(unittest.IsolatedAsyncioTestCase):
     async def test_random_device_id_gives_up_instead_of_looping(self):
         await provision_device("0a0b0c0d")
 
+        # Конечный список: если цикл не остановится сам, тест упадёт, а не зависнет
+        always_taken = ["0a0b0c0d"] * RANDOM_ID_ATTEMPTS
         with (
-            patch(RANDOM_ID, return_value="0a0b0c0d") as random_id,
+            patch(RANDOM_ID, side_effect=always_taken) as random_id,
             self.assertRaises(RuntimeError),
         ):
             await provision_device()

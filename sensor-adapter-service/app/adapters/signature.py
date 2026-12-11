@@ -10,15 +10,12 @@ SIGNATURE_LEN = 4
 
 
 def sign_packet(key: bytes, body: bytes) -> bytes:
-    """Возвращает пакет: тело и подпись после него."""
+    """body — заголовок и нагрузка, подпись покрывает их целиком."""
     return body + _signature(key, body)
 
 
 def verify_packet(key: bytes | None, packet: bytes) -> bool:
-    """Проверяет подпись в последних SIGNATURE_LEN байтах пакета.
-
-    key=None — устройство неизвестно: пакет не принимается, но это не ошибка.
-    """
+    """Проверяет подпись в конце пакета; key=None (трекер не подготовлен) — False."""
     if key is None:
         return False
     body, signature = packet[:-SIGNATURE_LEN], packet[-SIGNATURE_LEN:]

@@ -8,7 +8,7 @@ from app.core.models import DeviceKey
 
 KEY_BYTES = 32
 DEVICE_ID_BYTES = 4
-# Так читается device_id из пустой или стёртой памяти: не выдаём, чтобы не спутать с неподготовленным трекером
+# Так читается пустая или стёртая память: не спутать с неподготовленным трекером
 RESERVED_DEVICE_IDS = frozenset({"00000000", "ffffffff"})
 RANDOM_ID_ATTEMPTS = 10
 
@@ -26,7 +26,7 @@ async def get_device_key(device_id: str) -> bytes | None:
 
 
 async def provision_device(device_id: str | None = None) -> tuple[str, bytes]:
-    """Выдаёт трекеру новый ключ. Без device_id выбирает свободный случайный."""
+    """Выдаёт ключ новому трекеру; без device_id выбирает свободный случайный."""
     key = secrets.token_bytes(KEY_BYTES)
 
     if device_id is not None:

@@ -28,17 +28,21 @@ curl -X POST \
 
 ## Подготовка трекера
 
-Трекер подписывает сообщения своим ключом: HMAC-SHA256, см. [messages.md, раздел 2](https://github.com/AlexixRugis/birdtracker/blob/main/docs/protocol/messages.md#идентификатор-и-подпись). Ключ и `device_id` выдаёт команда:
+В новом формате пакетов трекер подписывает сообщения своим ключом (HMAC-SHA256, см. [messages.md, раздел 2](https://github.com/AlexixRugis/birdtracker/blob/main/docs/protocol/messages.md#идентификатор-и-подпись)). Текущая прошивка ещё не подписывает, и адаптер подпись пока не проверяет.
+
+Выдать трекеру `device_id` и ключ (из корня репозитория, адаптер запущен):
 
 ```bash
-docker compose -f sensor-adapter-service/docker-compose.yml exec sensor-adapter \
-    python -m app.provision                         # случайный свободный device_id
-# python -m app.provision --device-id 0a1b2c3d      # заданный device_id
+docker compose -f sensor-adapter-service/docker-compose.yml exec sensor-adapter python -m app.provision
 ```
 
-Команда сохраняет ключ в базе адаптера и печатает `device_id` (4 байта) и ключ (32 байта) в hex. В трекер оба значения записываются байтами в напечатанном порядке, не числом: `0a1b2c3d` → `0a 1b 2c 3d`. Уже выданный `device_id` второй раз не выдаётся. Если вывод потерян, ключ лежит в таблице `device_keys`.
+Без флага выдаётся случайный свободный `device_id`, с `--device-id 0a1b2c3d` — заданный. Уже выданный `device_id` второй раз не выдаётся: трекеру со стёртой памятью дают новый.
 
-Проверка подписи при приёме появится вместе с новым форматом пакетов.
+Команда печатает `device_id` (4 байта) и ключ (32 байта) в hex. В трекер они записываются байтами в напечатанном порядке, не числом: `0a1b2c3d` → `0a 1b 2c 3d`, а не `3d 2c 1b 0a`. Если вывод потерян, ключ можно достать из базы адаптера:
+
+```sql
+select encode(key, 'hex') from device_keys where device_id = '0a1b2c3d';
+```
 
 ## Настройка и запуск
 
